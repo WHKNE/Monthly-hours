@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a73e8" />
+  <title>AFAS reisdagen</title>
+  <style>
+    :root {
+      --blauw: #4285f4;
+      --groen: #34a853;
+      --oranje: #fb8c00;
+      --tekst: #202124;
+      --grijs: #5f6368;
+      --achtergrond: #f8f9fa;
+      --kaart: #ffffff;
+      --rand: #dadce0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, sans-serif;
+      background: var(--achtergrond);
+      color: var(--tekst);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 0 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kalender-icoon {
+      display: inline-flex;
+      flex-direction: column;
+      width: 36px;
+      height: 40px;
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .kalender-maand {
+      background: #d93025;
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 13px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .kalender-dag {
+      font-size: 18px;
+      font-weight: 700;
+      color: #202124;
+      line-height: 27px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .ondertitel {
+      color: var(--grijs);
+      font-size: 14px;
+    }
+
+    .kaart {
+      background: var(--kaart);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+      width: 100%;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primair {
+      background: #1a73e8;
+      color: white;
+    }
+
+    button.primair:hover {
+      background: #1967d2;
+    }
+
+    button.secondair {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .maand-kiezer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .maand-kiezer button {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: #f1f3f4;
+      color: var(--tekst);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .maand-naam {
+      font-size: 18px;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+    }
+
+    .resultaat-rij {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rand);
+    }
+
+    .resultaat-rij:last-child {
+      border-bottom: none;
+    }
+
+    .label-met-bolletje {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bolletje {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bol-blauw { background: var(--blauw); }
+    .bol-groen { background: var(--groen); }
+    .bol-oranje { background: var(--oranje); }
+
+    .label {
+      font-size: 15px;
+    }
+
+    .aantal {
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .totaal-rij {
+      padding-top: 16px;
+      margin-top: 8px;
+      border-top: 2px solid var(--tekst);
+      font-weight: 600;
+    }
+
+    .totaal-rij .aantal {
+      font-size: 22px;
+    }
+
+    .verborgen {
+      display: none !important;
+    }
+
+    .waarschuwing {
+      background: #fef7e0;
+      border-left: 4px solid #f9ab00;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #5f4100;
+    }
+
+    .waarschuwing ul {
+      margin-top: 6px;
+      padding-left: 18px;
+    }
+
+    .status-bericht {
+      text-align: center;
+      padding: 20px;
+      color: var(--grijs);
+      font-size: 14px;
+    }
+
+    .voet {
+      text-align: center;
+      color: var(--grijs);
+      font-size: 12px;
+      padding: 16px 0 24px;
+    }
+
+    .config-melding {
+      background: #fce8e6;
+      border-left: 4px solid #d93025;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #5f1612;
+    }
+
+    .config-melding code {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .gekopieerd {
+      background: var(--groen) !important;
+      color: white !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span class="kalender-icoon" aria-hidden="true"><span class="kalender-maand" id="kalenderMaand">APR</span><span class="kalender-dag" id="kalenderDag">17</span></span>AFAS reisdagen</h1>
+      <div class="ondertitel">Werkdagen voor AFAS uit je Google Agenda</div>
+    </header>
+
+    <div id="configMelding" class="config-melding verborgen">
+      <strong>Configuratie nodig:</strong> vervang <code>VERVANG_MET_JOUW_CLIENT_ID</code> bovenin deze HTML door je eigen Google Cloud OAuth Client ID.
+    </div>
+
+    <div id="loginKaart" class="kaart">
+      <div class="status-bericht">
+        Log in met je Google-account om je agenda te lezen.
+      </div>
+      <button id="loginKnop" class="primair">Inloggen met Google</button>
+    </div>
+
+    <div id="appKaart" class="kaart verborgen">
+      <div class="maand-kiezer">
+        <button id="vorigeKnop" aria-label="Vorige maand">‹</button>
+        <div class="maand-naam" id="maandNaam">–</div>
+        <button id="volgendeKnop" aria-label="Volgende maand">›</button>
+      </div>
+    </div>
+
+    <div id="resultaatKaart" class="kaart verborgen">
+      <div class="resultaat-rij">
+        <div class="label-met-bolletje">
+          <span class="bolletje bol-blauw"></span>
+          <span class="label">Kantoor met OV</span>
+        </div>
+        <span class="aantal" id="aantalOV">0</span>
+      </div>
+      <div class="resultaat-rij">
+        <div class="label-met-bolletje">
+          <span class="bolletje bol-groen"></span>
+          <span class="label">Kantoor met fiets</span>
+        </div>
+        <span class="aantal" id="aantalFiets">0</span>
+      </div>
+      <div class="resultaat-rij">
+        <div class="label-met-bolletje">
+          <span class="bolletje bol-oranje"></span>
+          <span class="label">Thuiswerken</span>
+        </div>
+        <span class="aantal" id="aantalThuis">0</span>
+      </div>
+      <div class="resultaat-rij totaal-rij">
+        <span class="label">Totaal werkdagen</span>
+        <span class="aantal" id="aantalTotaal">0</span>
+      </div>
+
+      <div id="waarschuwingVak" class="waarschuwing verborgen"></div>
+
+      <button id="kopieerKnop" class="secondair" style="margin-top: 16px;">
+        📋 Kopieer overzicht
+      </button>
+    </div>
+
+    <div id="laadbericht" class="kaart verborgen">
+      <div class="status-bericht">Agenda ophalen…</div>
+    </div>
+
+    <div class="voet">
+      Prototype · lokaal in je browser · data blijft privé
+    </div>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    // ============================================================
+    // CONFIGURATIE — pas alleen deze regel aan
+    // ============================================================
+    const CLIENT_ID = "432328306274-bc4d2iind36ea1drsaj9dkt46st3bo5i.apps.googleusercontent.com";
+    // ============================================================
+
+    // Google Agenda kleur-ID's (vast door Google bepaald)
+    // 1=Lavender 2=Sage 3=Grape 4=Flamingo 5=Banana
+    // 6=Tangerine (oranje) 7=Peacock (blauw)
+    // 8=Graphite 9=Blueberry 10=Basil (groen) 11=Tomato
+    const KLEUREN = {
+      "7":  { categorie: "ov",    naam: "Kantoor met OV" },
+      "10": { categorie: "fiets", naam: "Kantoor met fiets" },
+      "6":  { categorie: "thuis", naam: "Thuiswerken" },
+    };
+
+    const MAAND_NAMEN = [
+      "Januari", "Februari", "Maart", "April", "Mei", "Juni",
+      "Juli", "Augustus", "September", "Oktober", "November", "December"
+    ];
+
+    let accessToken = null;
+    let tokenClient = null;
+
+    // Huidige maand die wordt weergegeven
+    const nu = new Date();
+    let huidigJaar = nu.getFullYear();
+    let huidigeMaand = nu.getMonth(); // 0-11
+
+    // Kalender-icoon in de titel dynamisch vullen met vandaag
+    const MAAND_AFK = ["JAN","FEB","MRT","APR","MEI","JUN","JUL","AUG","SEP","OKT","NOV","DEC"];
+    document.getElementById("kalenderMaand").textContent = MAAND_AFK[nu.getMonth()];
+    document.getElementById("kalenderDag").textContent = nu.getDate();
+
+    // Toon config-waarschuwing als Client ID niet is ingevuld
+    if (CLIENT_ID === "VERVANG_MET_JOUW_CLIENT_ID" || !CLIENT_ID) {
+      document.getElementById("configMelding").classList.remove("verborgen");
+    }
+
+    // Initialiseer Google Identity Services zodra library is geladen
+    function wachtOpGIS() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+        initGIS();
+      } else {
+        setTimeout(wachtOpGIS, 100);
+      }
+    }
+
+    function initGIS() {
+      if (CLIENT_ID === "VERVANG_MET_JOUW_CLIENT_ID" || !CLIENT_ID) return;
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/calendar.readonly",
+        callback: (respons) => {
+          if (respons.access_token) {
+            accessToken = respons.access_token;
+            document.getElementById("loginKaart").classList.add("verborgen");
+            document.getElementById("appKaart").classList.remove("verborgen");
+            document.getElementById("resultaatKaart").classList.remove("verborgen");
+            updateMaandWeergave();
+            haalAgendaOp();
+          }
+        },
+      });
+    }
+    wachtOpGIS();
+
+    // Login knop
+    document.getElementById("loginKnop").addEventListener("click", () => {
+      if (CLIENT_ID === "VERVANG_MET_JOUW_CLIENT_ID" || !CLIENT_ID) {
+        alert("Je moet eerst je eigen Google Client ID invullen bovenin het HTML-bestand.");
+        return;
+      }
+      if (!tokenClient) {
+        alert("Google login is nog niet geladen. Ververs de pagina.");
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    });
+
+    // Maandnavigatie
+    document.getElementById("vorigeKnop").addEventListener("click", () => {
+      huidigeMaand--;
+      if (huidigeMaand < 0) {
+        huidigeMaand = 11;
+        huidigJaar--;
+      }
+      updateMaandWeergave();
+      haalAgendaOp();
+    });
+
+    document.getElementById("volgendeKnop").addEventListener("click", () => {
+      huidigeMaand++;
+      if (huidigeMaand > 11) {
+        huidigeMaand = 0;
+        huidigJaar++;
+      }
+      updateMaandWeergave();
+      haalAgendaOp();
+    });
+
+    function updateMaandWeergave() {
+      document.getElementById("maandNaam").textContent =
+        MAAND_NAMEN[huidigeMaand] + " " + huidigJaar;
+    }
+
+    // Haal alle events voor de geselecteerde maand op
+    async function haalAgendaOp() {
+      if (!accessToken) return;
+
+      document.getElementById("laadbericht").classList.remove("verborgen");
+      document.getElementById("resultaatKaart").classList.add("verborgen");
+
+      const start = new Date(huidigJaar, huidigeMaand, 1, 0, 0, 0).toISOString();
+      const einde = new Date(huidigJaar, huidigeMaand + 1, 1, 0, 0, 0).toISOString();
+
+      const url = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+        + "?timeMin=" + encodeURIComponent(start)
+        + "&timeMax=" + encodeURIComponent(einde)
+        + "&singleEvents=true"
+        + "&maxResults=2500"
+        + "&orderBy=startTime";
+
+      try {
+        const respons = await fetch(url, {
+          headers: { Authorization: "Bearer " + accessToken },
+        });
+
+        if (!respons.ok) {
+          throw new Error("API-fout: " + respons.status);
+        }
+
+        const data = await respons.json();
+        telEvents(data.items || []);
+      } catch (fout) {
+        alert("Kon agenda niet ophalen: " + fout.message);
+      } finally {
+        document.getElementById("laadbericht").classList.add("verborgen");
+        document.getElementById("resultaatKaart").classList.remove("verborgen");
+      }
+    }
+
+    // Tel events per categorie, gegroepeerd op datum
+    function telEvents(events) {
+      const datumsPerCategorie = { ov: new Set(), fiets: new Set(), thuis: new Set() };
+      const conflicten = [];
+      const datumNaarCategorieen = {}; // datum -> Set van categorieën
+
+      for (const ev of events) {
+        if (!ev.colorId || !KLEUREN[ev.colorId]) continue;
+
+        const categorie = KLEUREN[ev.colorId].categorie;
+
+        // Haal de datum op (werkt voor zowel tijdgebonden als hele dag events)
+        let datum;
+        if (ev.start.date) {
+          datum = ev.start.date; // formaat: YYYY-MM-DD
+        } else if (ev.start.dateTime) {
+          datum = ev.start.dateTime.substring(0, 10);
+        } else {
+          continue;
+        }
+
+        datumsPerCategorie[categorie].add(datum);
+
+        if (!datumNaarCategorieen[datum]) {
+          datumNaarCategorieen[datum] = new Set();
+        }
+        datumNaarCategorieen[datum].add(categorie);
+      }
+
+      // Check voor dagen met meerdere categorieën
+      for (const [datum, cats] of Object.entries(datumNaarCategorieen)) {
+        if (cats.size > 1) {
+          conflicten.push({ datum, categorieen: [...cats] });
+        }
+      }
+
+      const ov = datumsPerCategorie.ov.size;
+      const fiets = datumsPerCategorie.fiets.size;
+      const thuis = datumsPerCategorie.thuis.size;
+      const totaal = ov + fiets + thuis;
+
+      document.getElementById("aantalOV").textContent = ov;
+      document.getElementById("aantalFiets").textContent = fiets;
+      document.getElementById("aantalThuis").textContent = thuis;
+      document.getElementById("aantalTotaal").textContent = totaal;
+
+      // Waarschuwingen tonen
+      const waarschuwingVak = document.getElementById("waarschuwingVak");
+      if (conflicten.length > 0) {
+        const lijst = conflicten.map(c =>
+          "<li>" + formatteerDatum(c.datum) + ": " + c.categorieen.join(" + ") + "</li>"
+        ).join("");
+        waarschuwingVak.innerHTML =
+          "<strong>⚠️ Dagen met meerdere categorieën:</strong>" +
+          "<ul>" + lijst + "</ul>" +
+          "Deze dagen tellen nu in meerdere categorieën. Controleer of dat klopt.";
+        waarschuwingVak.classList.remove("verborgen");
+      } else {
+        waarschuwingVak.classList.add("verborgen");
+      }
+    }
+
+    function formatteerDatum(iso) {
+      const d = new Date(iso);
+      return d.getDate() + " " + MAAND_NAMEN[d.getMonth()].toLowerCase();
+    }
+
+    // Kopieer naar klembord
+    document.getElementById("kopieerKnop").addEventListener("click", async () => {
+      const ov = document.getElementById("aantalOV").textContent;
+      const fiets = document.getElementById("aantalFiets").textContent;
+      const thuis = document.getElementById("aantalThuis").textContent;
+      const maand = document.getElementById("maandNaam").textContent;
+
+      const tekst =
+        maand + "\n" +
+        "Kantoor met OV: " + ov + "\n" +
+        "Kantoor met fiets: " + fiets + "\n" +
+        "Thuisgewerkt: " + thuis;
+
+      try {
+        await navigator.clipboard.writeText(tekst);
+        const knop = document.getElementById("kopieerKnop");
+        const origineel = knop.textContent;
+        knop.textContent = "✓ Gekopieerd!";
+        knop.classList.add("gekopieerd");
+        setTimeout(() => {
+          knop.textContent = origineel;
+          knop.classList.remove("gekopieerd");
+        }, 1500);
+      } catch (e) {
+        alert("Kopiëren mislukt:\n\n" + tekst);
+      }
+    });
+  </script>
+</body>
+</html>
